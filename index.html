@@ -85,7 +85,12 @@ appsEl.innerHTML=apps.map(appButton).join('');dock.innerHTML=apps.slice(0,4).map
 function unlock(){lock.classList.add('hidden');home.classList.add('active')}
 function lockAgain(){appview.classList.remove('open');home.classList.remove('active');lock.classList.remove('hidden')}
 function openApp(id){const a=apps.find(x=>x.id===id);if(!a)return;document.getElementById('crumb').textContent=a.name.toUpperCase();document.getElementById('viewbody').innerHTML=a.body;appview.scrollTop=0;appview.classList.add('open')}
-document.getElementById('unlock').onclick=unlock;
+const unlockButton=document.getElementById('unlock');
+unlockButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();unlock();});
+unlockButton.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();unlock();});
+unlockButton.addEventListener('touchend',e=>{e.preventDefault();e.stopPropagation();unlock();},{passive:false});
+unlockButton.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();unlock();}});
+
 let startY=null;
 lock.style.touchAction='none';
 lock.addEventListener('pointerdown',e=>{startY=e.clientY;},{passive:true});
@@ -93,7 +98,7 @@ lock.addEventListener('pointerup',e=>{if(startY!==null && startY-e.clientY>35)un
 lock.addEventListener('pointercancel',()=>{startY=null;});
 lock.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true});
 lock.addEventListener('touchend',e=>{if(startY!==null && startY-e.changedTouches[0].clientY>35)unlock();startY=null;},{passive:true});
-lock.addEventListener('click',e=>{if(e.target===lock||e.target.classList.contains('wallpaper'))unlock()});
+lock.addEventListener('click',e=>{if(e.target===lock||e.target.classList.contains('wallpaper')||e.target.closest('.lock-center'))unlock()});
 document.getElementById('lock-again').onclick=lockAgain;document.getElementById('back').onclick=()=>appview.classList.remove('open');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b)openApp(b.dataset.app)});
 function tick(){const d=new Date();const locale=undefined;document.getElementById('clock').textContent=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',hour12:false}).format(d);document.getElementById('home-time').textContent=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit'}).format(d);document.getElementById('date').textContent=new Intl.DateTimeFormat(locale,{weekday:'short',day:'numeric',month:'short'}).format(d)}tick();setInterval(tick,15000);
